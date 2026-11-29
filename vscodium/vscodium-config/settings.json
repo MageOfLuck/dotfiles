@@ -16,5 +16,7 @@
     "workbench.colorCustomizations": {
     },
     "workbench.colorTheme": "Quickshell Mocha",
-    "editor.semanticTokenColorCustomizations": {}
+    "editor.semanticTokenColorCustomizations": {},
+    "realtimeTex.syncCursor": true,
+    "qt-qml.doNotAskForQmllsDownload": true
 }

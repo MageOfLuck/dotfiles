@@ -6,19 +6,33 @@ ok()   { printf '\033[1;32m[✓]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[!]\033[0m %s\n' "$*" >&2; }
 die()  { warn "$*"; exit 1; }
 
-dotfiles_dir="${HOME:?Set HOME before running this script}/.dotfiles"
+: "${HOME:?Set HOME before running this script}"
+dotfiles_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) \
+    || die "Could not resolve the dotfiles directory."
 command -v stow >/dev/null || die "GNU Stow is required. Install the stow package first."
-[[ -d $dotfiles_dir ]] || die "Dotfiles directory is missing: $dotfiles_dir"
 
-qt6ct_package=Qt6ct
-if [[ ! -d $dotfiles_dir/Qt6ct && -d $dotfiles_dir/qt6ct ]]; then
-    qt6ct_package=qt6ct
+qt6ct_package=qt6ct
+if [[ ! -d $dotfiles_dir/qt6ct && -d $dotfiles_dir/Qt6ct ]]; then
+    qt6ct_package=Qt6ct
+fi
+
+qt6ct_target="$HOME/.config/qt6ct/colors"
+qt6ct_theme=quickshell-mocha.conf
+if [[ -d $dotfiles_dir/$qt6ct_package/colors ]]; then
+    qt6ct_target="$HOME/.config/qt6ct"
+    qt6ct_theme="colors/$qt6ct_theme"
 fi
 
 stow_package() {
     local package_dir="$dotfiles_dir/$1" target="$2" config_file="${3:-}"
     local stow_dir="${package_dir%/*}" package="${package_dir##*/}"
     local config_path="$target/$config_file" backup= status
+    local -a stow_options=()
+
+    if [[ $1 == quickshell ]]; then
+        # Quickshell replaces this marker with a link into its runtime directory.
+        stow_options+=(--ignore='^\.qmlls\.ini$')
+    fi
 
     [[ -d $package_dir ]] || die "Missing Stow package: $package_dir"
     mkdir -p -- "$target"
@@ -34,7 +48,7 @@ stow_package() {
         warn "Backed up $config_path to $backup"
     fi
 
-    if stow -d "$stow_dir" -t "$target" "$package"; then
+    if stow -d "$stow_dir" -t "$target" "${stow_options[@]}" "$package"; then
         ok "$1 -> $target"
     else
         status=$?
@@ -56,16 +70,21 @@ stow_package swappy "$HOME/.config/swappy"
 stow_package vicinae/vicinae-config "$HOME/.config/vicinae" settings.json
 stow_package starship "$HOME/.config"
 stow_package wezterm "$HOME/.config/wezterm"
-stow_package bin "$HOME/.local/bin"
 stow_package vicinae/vicinae-themes "$HOME/.local/share/vicinae/themes"
 stow_package zsh "$HOME"
 stow_package quickshell "$HOME/.config/quickshell"
-stow_package "$qt6ct_package" "$HOME/.config/qt6ct/colors"
+stow_package "$qt6ct_package" "$qt6ct_target" "$qt6ct_theme"
 stow_package vscodium/vscodium-config "$HOME/.config/VSCodium/User" settings.json
 
 extensions_dir="$dotfiles_dir/vscodium"
-extensions_list="$extensions_dir/codium.txt"
-theme_vsix="$extensions_dir/quickshell-mocha.vsix"
+extensions_list="$extensions_dir/themes/codium.txt"
+theme_vsix="$extensions_dir/themes/quickshell-mocha.vsix"
+if [[ ! -f $extensions_list || ! -r $extensions_list ]]; then
+    extensions_list="$extensions_dir/codium.txt"
+fi
+if [[ ! -f $theme_vsix || ! -r $theme_vsix ]]; then
+    theme_vsix="$extensions_dir/quickshell-mocha.vsix"
+fi
 
 command -v codium >/dev/null || die "VSCodium is required to install extensions."
 [[ -f $theme_vsix && -r $theme_vsix ]] || die "Cannot read theme package: $theme_vsix"

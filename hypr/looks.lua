@@ -20,7 +20,7 @@ hl.layer_rule({
 hl.config({
     general = {
         gaps_in  = 2,
-        gaps_out = { top = 6, right = 6, bottom = 6, left = 6 },
+        gaps_out = { top = 8, right = 8, bottom = 8, left = 8 },
 
         border_size = 1,
 
@@ -51,7 +51,7 @@ hl.config({
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
-        inactive_opacity = 0.65,
+        inactive_opacity = 0.72,
         dim_inactive = true,
         dim_strength = 0.2,
 
@@ -71,7 +71,7 @@ hl.config({
             vibrancy = 0.9,
             vibrancy_darkness = 0.4,
             proportional = true,
-            passes = 3,
+            passes = 5,
 
             acrylic = {
                 aberration = 0.25,
@@ -86,6 +86,7 @@ hl.config({
     
     render = {
         cm_auto_hdr = 0, --turns off HDR for fullscreen; looks bad ngl
+        use_shader_blur_blend = true, --needs to be on for proportional value
     },
 
     --enables the animations lua module

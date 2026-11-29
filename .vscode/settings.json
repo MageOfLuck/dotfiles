@@ -1,0 +1,9 @@
+{
+  "Lua.workspace.library": [
+    "/usr/share/hypr/stubs"
+  ]
+
+  "qt-qml.qmlls.enabled": true,
+  "qt-qml.qmlls.customExePath": "/usr/lib/qt6/bin/qmlls",
+  "qt-qml.qmlls.useQmlImportPathEnvVar": true
+}
