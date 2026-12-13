@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Mpris
 
 MenuView {
@@ -12,7 +11,7 @@ MenuView {
     property var selectedPlayer: null
     readonly property var player: selectedPlayer && Mpris.players.values.indexOf(selectedPlayer) >= 0 ? selectedPlayer : (Mpris.players.values.length ? Mpris.players.values[0] : null)
     property date month: new Date(new Date().getFullYear(), new Date().getMonth(), 1)
-    property var stats: ({})
+    readonly property var stats: ControlState.stats
     property string confirmAction: ""
     function timeString(s) {
         const seconds = Math.max(0, Math.floor(s || 0));
@@ -22,22 +21,11 @@ MenuView {
         id: now
         precision: SystemClock.Seconds
     }
-    Process {
-        id: statsProcess
-        command: ["python3", Quickshell.shellDir + "/system-info.py"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try { view.stats = JSON.parse(text); }
-                catch (e) { console.warn("system-info:", e); }
-            }
-        }
-    }
-    Component.onCompleted: if (displayedSection === "dashboard") statsProcess.running = true
-    Timer {
-        interval: 3000
-        repeat: true
-        running: displayedSection === "dashboard"
-        onTriggered: if (!statsProcess.running) statsProcess.running = true
+    // This loader is reused across sections. Reset transient UI on switch.
+    property string section: displayedSection
+    onSectionChanged: {
+        confirmAction = ""
+        if (contentItem) contentItem.contentY = 0
     }
     Timer {
         interval: 1000
@@ -160,10 +148,12 @@ MenuView {
             MenuCard {
                 Image {
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 176
-                    Layout.preferredHeight: 176
-                    visible: !!view.player && view.player.trackArtUrl !== ""
-                    source: view.player ? view.player.trackArtUrl : ""
+                    Layout.preferredWidth: Math.min(232, view.availableWidth - 24)
+                    Layout.preferredHeight: Layout.preferredWidth
+                    asynchronous: true
+                    sourceSize: Qt.size(464, 464)
+                    visible: status === Image.Ready || status === Image.Loading
+                    source: view.section === "media" && view.player ? view.player.trackArtUrl : ""
                     fillMode: Image.PreserveAspectFit
                 }
                 Label {
@@ -173,6 +163,10 @@ MenuView {
                     color: Settings.foreground
                     font.bold: true
                     font.pixelSize: 17
+                    textFormat: Text.PlainText
+                    horizontalAlignment: Text.AlignHCenter
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
                     text: view.player ? view.player.trackTitle || "Unknown track" : "No media player"
                 }
                 Label {
@@ -180,6 +174,10 @@ MenuView {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     color: Settings.muted
+                    textFormat: Text.PlainText
+                    horizontalAlignment: Text.AlignHCenter
+                    maximumLineCount: 1
+                    elide: Text.ElideRight
                     text: view.player ? view.player.trackArtist : ""
                     visible: text.length > 0
                 }
@@ -211,19 +209,19 @@ MenuView {
                 }
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
-                    spacing: 9
-                    MenuButton {
+                    spacing: 16
+                    MediaButton {
                         text: "Previous"
                         enabled: !!view.player && view.player.canGoPrevious
                         onClicked: view.player.previous()
                     }
-                    MenuButton {
+                    MediaButton {
+                        primary: true
                         text: view.player && view.player.isPlaying ? "Pause" : "Play"
-                        selected: !!view.player && view.player.isPlaying
                         enabled: !!view.player && view.player.canTogglePlaying
                         onClicked: view.player.togglePlaying()
                     }
-                    MenuButton {
+                    MediaButton {
                         text: "Next"
                         enabled: !!view.player && view.player.canGoNext
                         onClicked: view.player.next()

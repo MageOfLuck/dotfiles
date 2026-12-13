@@ -19,11 +19,11 @@
    "theme": {
       "dark": {
          "name": "nightshade-violet",
-         "icon_theme": "Adwaita"
+         "icon_theme": "Breeze Dark"
       }
    },
    "launcher_window": {
-      "opacity": 0.87,
+      "opacity": 0.78,
       "client_side_decorations": {
          "border_width": 3,
          "shadow_size": 12

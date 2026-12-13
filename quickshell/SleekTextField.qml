@@ -12,7 +12,7 @@ TextField {
     leftPadding: 12
     rightPadding: 12
     background: Rectangle {
-        radius: 10
+        radius: height / 2
         color: "#30293e"
         border.color: control.activeFocus ? Settings.elevated : "#4a405c"
         Behavior on border.color {

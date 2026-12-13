@@ -10,6 +10,26 @@ MenuView {
     readonly property var outputs: Pipewire.nodes.values.filter(n => n.audio && !n.isStream && n.isSink)
     readonly property var inputs: Pipewire.nodes.values.filter(n => n.audio && !n.isStream && !n.isSink)
     readonly property var streams: Pipewire.nodes.values.filter(n => n.audio && n.isStream)
+    PwObjectTracker { objects: view.streams }
+    property var expandedKeys: []
+    readonly property var groups: {
+        const result = []
+        for (const n of streams) {
+            if (!n || !n.ready || !n.audio) continue
+            const props = n.properties
+            const name = props["application.name"] || props["application.process.binary"]
+                         || n.description || n.name || ("Stream " + n.id)
+            // Keep recording and playback controls independent.
+            const key = (n.isSink ? "record:" : "play:") + name.trim().toLowerCase()
+            let group = result.find(g => g.key === key)
+            if (!group) {
+                group = { key: key, label: name + (n.isSink ? " (input)" : ""), nodes: [] }
+                result.push(group)
+            }
+            group.nodes.push(n)
+        }
+        return result
+    }
     ColumnLayout {
         id: body
         width: view.availableWidth
@@ -46,10 +66,43 @@ MenuView {
             color: Settings.muted
         }
         Repeater {
-            model: view.streams
+            model: view.groups
             delegate: MenuCard {
                 required property var modelData
-                AudioRow { node: modelData }
+                id: card
+                readonly property bool opened: modelData.nodes.length > 1
+                    && view.expandedKeys.includes(modelData.key)
+                AudioRow {
+                    node: card.modelData.nodes[0]
+                    members: card.modelData.nodes
+                    title: card.modelData.label
+                    expanded: card.opened
+                    onToggleRequested: {
+                        const key = card.modelData.key
+                        view.expandedKeys = card.opened
+                            ? view.expandedKeys.filter(k => k !== key)
+                            : view.expandedKeys.concat([key])
+                    }
+                }
+                Rectangle {
+                    visible: card.opened
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    color: Settings.borderColor
+                }
+                Repeater {
+                    model: card.opened ? card.modelData.nodes : []
+                    delegate: AudioRow {
+                        required property var modelData
+                        required property int index
+                        Layout.leftMargin: 16
+                        childStream: true
+                        node: modelData
+                        title: (index + 1) + "  " + (ready ?
+                            node.properties["media.name"] || node.properties["media.role"]
+                            || node.name || "Stream" : "Stream")
+                    }
+                }
             }
         }
         Label {

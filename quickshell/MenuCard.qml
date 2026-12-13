@@ -8,11 +8,11 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: contentLayout.implicitHeight + inset * 2
     color: Settings.sectionSurface
-    radius: 11
+    radius: 18
     border.color: Settings.borderColor
     ColumnLayout {
         id: contentLayout
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: card.inset }
-        spacing: 8
+        spacing: 10
     }
 }

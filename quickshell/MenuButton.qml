@@ -59,11 +59,11 @@ Button {
             anchors.verticalCenterOffset: (inkText.implicitHeight - ink.tightBoundingRect.height) / 2 - inkText.baselineOffset - ink.tightBoundingRect.y
         }
     }
-    implicitHeight: workspaceButton ? 32 : (iconButton ? 32 : (compact ? 28 : 34))
-    implicitWidth: workspaceButton ? Math.max(30, label.implicitWidth + button.glyphAndGap + 14)
+    implicitHeight: workspaceButton ? Settings.workspaceButtonSize : (iconButton ? Settings.barButtonSize : (compact ? 28 : 34))
+    implicitWidth: workspaceButton ? Math.max(Settings.workspaceButtonSize, label.implicitWidth + button.glyphAndGap + 14)
                                   : (iconButton ? (valueText.length > 0
-                                                  ? Math.max(34, Settings.barIconSize + 5 + iconValue.implicitWidth + 14)
-                                                  : 34)
+                                                  ? Math.max(Settings.barButtonSize, Settings.barIconSize + 5 + iconValue.implicitWidth + 14)
+                                                  : Settings.barButtonSize)
                                                 : Math.max(compact ? 28 : 54, label.implicitWidth + button.glyphAndGap + (compact ? 14 : 22)))
     leftPadding: workspaceButton ? 7 : ((compact || iconButton) ? 6 : 11)
     rightPadding: workspaceButton ? 7 : ((compact || iconButton) ? 6 : 11)
@@ -151,8 +151,9 @@ Button {
         }
     }
     background: Rectangle {
-        radius: 9
-        color: button.audioAccent ? Settings.purple : (button.selected ? Settings.elevated : button.hovered ? Settings.hoverSurface : Settings.sectionSurface)
+        readonly property real maxRadius: Math.min(width, height) / 2
+        radius: Settings.buttonRadius < 0 ? maxRadius : Math.min(Settings.buttonRadius, maxRadius)
+        color: button.down ? Settings.elevated : button.audioAccent ? Settings.purple : (button.selected ? Settings.elevated : button.hovered ? Settings.hoverSurface : Settings.sectionSurface)
         opacity: button.enabled ? 1 : 0.45
         border.color: button.activeFocus ? Settings.foreground : (button.audioAccent || button.selected ? "transparent" : Settings.borderColor)
         Behavior on color { ColorAnimation { duration: 120 } }

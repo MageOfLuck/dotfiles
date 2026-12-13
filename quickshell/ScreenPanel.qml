@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import Quickshell.Services.Mpris
+import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
 
 PanelWindow {
@@ -13,11 +13,11 @@ PanelWindow {
     property string displayedMenu: ""
     property bool retracting: false
     property bool revealed: false
-    readonly property bool menuOpen: ControlState.menu !== "" && ControlState.monitor === screen.name
+    readonly property bool menuOpen: !ControlState.bottomMenu && ControlState.menu !== "" && ControlState.monitor === screen.name
     readonly property bool showBar: ControlState.reserveSpace || revealed || menuOpen || retracting
     readonly property real barBottom: bar.y + bar.height
     readonly property real buttonCenter: {
-        const buttons = { dashboard: dashboardButton, media: mediaButton, bluetooth: bluetoothButton, audio: audioButton, network: networkButton, notifications: notificationsButton, clock: clockButton }
+        const buttons = { dashboard: dashboardButton, tray: trayButton, bluetooth: bluetoothButton, audio: audioButton, network: networkButton, notifications: notificationsButton, clock: clockButton }
         const button = buttons[displayedMenu]
         return button ? button.parent.x + button.x + button.width / 2 : width / 2
     }
@@ -116,16 +116,6 @@ PanelWindow {
                     }
                 }
             }
-            MenuButton {
-                id: mediaButton
-                iconButton: true
-                selected: panel.menuOpen && ControlState.menu === "media"
-                text: String.fromCodePoint(0xF0387) // nf-md-music_note
-                hint: Mpris.players.values.length ? (Mpris.players.values[0].trackTitle || "Media") : "Media"
-                hoverMenu: "media"
-                menuScreen: panel.screen.name
-                onClicked: ControlState.open(hoverMenu, menuScreen)
-            }
         }
         Text {
             font.family: Settings.fontFamily
@@ -146,6 +136,17 @@ PanelWindow {
                 verticalCenter: parent.verticalCenter
             }
             spacing: 6
+            MenuButton {
+                id: trayButton
+                iconButton: true
+                text: String.fromCodePoint(0xF003B) // nf-md-apps
+                // Keep the tray service live even when its menu is unloaded.
+                hint: "System tray (" + SystemTray.items.values.length + ")"
+                selected: panel.menuOpen && ControlState.menu === "tray"
+                hoverMenu: "tray"
+                menuScreen: panel.screen.name
+                onClicked: ControlState.open(hoverMenu, menuScreen)
+            }
             MenuButton {
                 id: bluetoothButton
                 iconButton: true

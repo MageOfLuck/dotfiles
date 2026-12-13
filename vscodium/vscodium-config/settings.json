@@ -18,5 +18,8 @@
     "workbench.colorTheme": "Quickshell Mocha",
     "editor.semanticTokenColorCustomizations": {},
     "realtimeTex.syncCursor": true,
-    "qt-qml.doNotAskForQmllsDownload": true
+    "qt-qml.doNotAskForQmllsDownload": true,
+    "[html]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    }
 }

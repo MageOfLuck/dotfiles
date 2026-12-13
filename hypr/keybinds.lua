@@ -11,7 +11,7 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("wezterm"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("cosmic-files"))
 hl.bind(secMod .. " + V", hl.dsp.exec_cmd("vscodium"))
 hl.bind(secMod .. " + B", hl.dsp.exec_cmd("gtk-launch helium"))
-hl.bind(secMod .. " + D", hl.dsp.exec_cmd("discord"))
+hl.bind(secMod .. " + D", hl.dsp.exec_cmd("env -u WAYLAND_DISPLAY discord"))
 hl.bind(secMod .. " + S", hl.dsp.exec_cmd("steam"))
 hl.bind(secMod .. " + E", hl.dsp.exec_cmd("easyeffects"))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("vicinae toggle"))
@@ -60,27 +60,49 @@ for i = 1, 3 do
     hl.bind(mainMod .. " + " .. i, hl.dsp.exec_cmd("~/.config/hypr/scripts/workspace-group-move.sh " .. i))
 end
 
---Contains keybinds to launch rivals submap
-hl.bind("XF86Launch7", hl.dsp.submap("gaming"))
-hl.bind("XF86Launch7", hl.dsp.exec_cmd("notify-send 'Rivals Mode' 'ON'"))
-hl.bind("XF86Launch7", hl.dsp.exec_cmd("pkill -f linux-wallpaperengine"))
+local rivalsRule = hl.window_rule({
+    name = "rivals-mode",
+    match = { class = ".*" },
+    opacity = "1.0 override 1.0 override 1.0 override",
+    no_dim = true,
+    no_blur = true,
+})
+rivalsRule:set_enabled(false)
 
---submap implementation for Rivals (Frees Mouse Buttons)
+hl.bind("XF86Launch7", function()
+    rivalsRule:set_enabled(true)
+    hl.dispatch(hl.dsp.submap("gaming"))
+
+    hl.exec_cmd([=[
+        pkill -u "$(id -u)" -f '^([^[:space:]]*/)?linux-wallpaperengine([[:space:]]|$)'
+        exec hyprpaper
+    ]=])
+    hl.exec_cmd("notify-send 'Rivals Mode' 'ON'")
+end)
+
 hl.define_submap("gaming", function()
-    hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+    hl.bind("XF86Launch7", function()
+        rivalsRule:set_enabled(false)
+        hl.dispatch(hl.dsp.submap("reset"))
+
+        hl.exec_cmd([=[
+            pkill -u "$(id -u)" -x hyprpaper
+            exec linux-wallpaperengine --silent \
+                --disable-mouse --disable-parallax \
+                --screen-root DP-1 --bg 2877535436 \
+                --screen-root DP-2 --bg 2758227405 \
+                --screen-root HDMI-A-1 --bg 3676487777
+        ]=])
+        hl.exec_cmd("notify-send 'Rivals Mode' 'OFF'")
+    end)
+
+    hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
     hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
     hl.bind(secMod .. " + C", hl.dsp.window.close())
 
-    hl.bind("XF86Launch7", hl.dsp.submap("reset"))
-    hl.bind("XF86Launch7", hl.dsp.exec_cmd("notify-send 'Rivals Mode' 'OFF'"))
-    hl.bind("XF86Launch7", hl.dsp.exec_cmd("linux-wallpaperengine --screen-root DP-1 --bg 2877535436"))
-    hl.bind("XF86Launch7", hl.dsp.exec_cmd("linux-wallpaperengine --screen-root DP-2 --bg 1432750892"))
-    hl.bind("XF86Launch7", hl.dsp.exec_cmd("linux-wallpaperengine --screen-root HDMI-A-1 --bg 3676487777"))
-
-    hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-    hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-    hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-    hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+    for _, direction in ipairs({ "left", "right", "up", "down" }) do
+        hl.bind(mainMod .. " + " .. direction, hl.dsp.focus({ direction = direction }))
+    end
 end)
 
 -- Laptop multimedia keys for volume and LCD brightness

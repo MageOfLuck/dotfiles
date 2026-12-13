@@ -6,12 +6,14 @@ import Quickshell.Hyprland
 QtObject {
     id: root
     property string menu: ""
+    readonly property bool bottomMenu: menu === "media" || menu === "performance"
     property string monitor: ""
     property bool popupHovered: false
     property bool dnd: false
     property bool reserveSpace: Settings.reserveSpace
     property var notificationHub: null
-    property var panels: ["audio", "bluetooth", "network", "notifications", "clock", "dashboard", "media"]
+    property var stats: ({})
+    property var panels: ["tray", "audio", "bluetooth", "network", "notifications", "clock", "dashboard", "media", "performance"]
     function open(name, screenName) {
         if (panels.indexOf(name) < 0)
             return;

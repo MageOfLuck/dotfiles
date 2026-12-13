@@ -10,13 +10,17 @@ PanelWindow {
     // screen while its visibility changes may cause a binding loop on Wayland.
     property string assignedScreenName: ""
     readonly property bool isShown: ControlState.menu !== "" && ControlState.monitor === assignedScreenName
+    required property bool tabsHovered
+    required property real tabHeight
+    readonly property bool fromBottom: displayedMenu === "media" || displayedMenu === "performance"
     required property real barBottom
     required property real buttonCenter
     readonly property color menuSurface: Qt.rgba(Settings.surface.r, Settings.surface.g, Settings.surface.b, 0.98)
     required property bool barHovered
     property bool entered: false
     property string displayedMenu: ""
-    readonly property bool pointerInside: barHovered || menuHover.hovered || ControlState.popupHovered
+    readonly property bool pointerInside: (fromBottom ? tabsHovered : barHovered) || menuHover.hovered || ControlState.popupHovered
+                                          || (displayedMenu === "tray" && !!menuLoader.item && !!menuLoader.item.popupOpen)
     onPointerInsideChanged: if (isShown && pointerInside) entered = true
     Timer {
         interval: Settings.menuLeaveDelay
@@ -40,7 +44,7 @@ PanelWindow {
         x: 0
         y: panel.barBottom
         width: panel.isShown ? panel.width : 0
-        height: panel.height - panel.barBottom
+        height: Math.max(0, panel.height - panel.barBottom - panel.tabHeight)
     }
     MouseArea {
         anchors.fill: parent
@@ -73,6 +77,7 @@ PanelWindow {
         }
     }
     Item {
+        visible: !panel.fromBottom
         x: reveal.x - leftShoulder.width
         y: reveal.y
         width: reveal.width + leftShoulder.width + rightShoulder.width
@@ -86,17 +91,27 @@ PanelWindow {
         width: Math.min(Settings.menuWidth, panel.width - 24)
         readonly property var menuHeights: ({
                 audio: 610,
+                tray: 420,
                 bluetooth: 490,
                 network: 620,
                 notifications: 620,
                 clock: 530,
                 dashboard: 530,
-                media: 550
+                media: 700,
+                performance: 490
             })
-        // Extend menus downward, but always stop above the monitor's bottom edge.
-        readonly property real fullHeight: Math.max(0, Math.min(panel.height - y - 12, menuHeights[panel.displayedMenu] || 520))
+        // Keep both drawer directions clear of the opposite edge.
+        readonly property real fullHeight: {
+            const limit = Math.min(panel.height - panel.barBottom - panel.tabHeight - 12, menuHeights[panel.displayedMenu] || 520)
+            if ((panel.displayedMenu === "tray" || panel.fromBottom)
+                    && menuLoader.item && menuLoader.item.implicitHeight > 0) {
+                const chrome = 32 + header.implicitHeight + 1 + 2 * menuColumn.spacing
+                return Math.max(0, Math.min(limit, chrome + menuLoader.item.implicitHeight + 4))
+            }
+            return Math.max(0, limit)
+        }
         x: Math.max(0, Math.min(panel.width - width, panel.buttonCenter - width / 2))
-        y: panel.barBottom
+        y: panel.fromBottom ? panel.height - panel.tabHeight - height : panel.barBottom
         height: fullHeight * progress
         clip: true
         HoverHandler { id: menuHover }
@@ -126,14 +141,17 @@ PanelWindow {
         Rectangle {
             width: parent.width
             height: reveal.fullHeight
-            bottomLeftRadius: 16
-            bottomRightRadius: 16
+            topLeftRadius: panel.fromBottom ? 24 : 0
+            topRightRadius: topLeftRadius
+            bottomLeftRadius: 22
+            bottomRightRadius: 22
             color: panel.menuSurface
             MouseArea {
                 anchors.fill: parent
                 onClicked: {}
             }
             ColumnLayout {
+                id: menuColumn
                 anchors {
                     fill: parent
                     margins: 16
@@ -142,10 +160,17 @@ PanelWindow {
                 focus: panel.isShown
                 Keys.onEscapePressed: ControlState.close()
                 RowLayout {
+                    id: header
                     Layout.fillWidth: true
+                    Rectangle {
+                        implicitWidth: 5
+                        implicitHeight: 20
+                        radius: 3
+                        color: panel.displayedMenu === "performance" ? "#8edcd3" : "#c6adff"
+                    }
                     Label {
                         font.family: Settings.fontFamily
-                        text: panel.displayedMenu === "dashboard" ? "System" : panel.displayedMenu.charAt(0).toUpperCase() + panel.displayedMenu.slice(1)
+                        text: panel.displayedMenu === "dashboard" ? "System" : panel.displayedMenu === "tray" ? "System tray" : panel.displayedMenu.charAt(0).toUpperCase() + panel.displayedMenu.slice(1)
                         color: Settings.foreground
                         font.pixelSize: 19
                         font.bold: true
@@ -164,11 +189,13 @@ PanelWindow {
                     color: Settings.borderColor
                 }
                 Loader {
+                    id: menuLoader
+                    Layout.minimumHeight: 0
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     active: panel.visible
                     property string displayedSection: panel.displayedMenu
-                    source: panel.displayedMenu === "audio" ? "AudioMenu.qml" : panel.displayedMenu === "bluetooth" ? "BluetoothMenu.qml" : panel.displayedMenu === "network" ? "NetworkMenu.qml" : panel.displayedMenu === "notifications" ? "NotificationMenu.qml" : "ExtrasMenu.qml"
+                    source: panel.displayedMenu === "performance" ? "PerformanceMenu.qml" : panel.displayedMenu === "tray" ? "TrayMenu.qml" : panel.displayedMenu === "audio" ? "AudioMenu.qml" : panel.displayedMenu === "bluetooth" ? "BluetoothMenu.qml" : panel.displayedMenu === "network" ? "NetworkMenu.qml" : panel.displayedMenu === "notifications" ? "NotificationMenu.qml" : "ExtrasMenu.qml"
                 }
             }
         }

@@ -41,7 +41,7 @@ ComboBox {
         }
     }
     background: Rectangle {
-        radius: 10
+        radius: height / 2
         color: Settings.sectionSurface
         border.color: control.activeFocus || control.hovered ? Settings.purple : Settings.borderColor
         Behavior on border.color { ColorAnimation { duration: 120 } }
