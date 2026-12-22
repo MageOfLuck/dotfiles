@@ -4,12 +4,6 @@
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 
-hl.config({
-    cursor = {
-        no_hardware_cursors = true,
-    },
-})
-
 hl.layer_rule({
     match = { namespace = "vicinae" },
     blur = true,
@@ -20,12 +14,12 @@ hl.layer_rule({
 hl.config({
     general = {
         gaps_in  = 2,
-        gaps_out = { top = 8, right = 8, bottom = 16, left = 8 },
+        gaps_out = { top = 8, right = 8, bottom = 6, left = 8 },
 
         border_size = 1,
 
         col = {
-            active_border   = { colors = {"#ffffff", "#20063d"}, angle = 45 },
+            active_border   = { colors = {"#ffffff"}, angle = 45 },
             inactive_border = "#000000",
         },
 
@@ -92,5 +86,15 @@ hl.config({
     --enables the animations lua module
     animations = {
         enabled = true,
+    },
+})
+
+hl.config({
+    decoration = {
+        dim_special = 0.6,
+
+        blur = {
+            special = false,
+        },
     },
 })

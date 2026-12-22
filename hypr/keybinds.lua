@@ -11,18 +11,12 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("wezterm"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("cosmic-files"))
 hl.bind(secMod .. " + V", hl.dsp.exec_cmd("vscodium"))
 hl.bind(secMod .. " + B", hl.dsp.exec_cmd("gtk-launch helium"))
-hl.bind(secMod .. " + D", hl.dsp.exec_cmd("env -u WAYLAND_DISPLAY discord"))
+hl.bind(secMod .. " + D", hl.dsp.exec_cmd("discord"))
 hl.bind(secMod .. " + S", hl.dsp.exec_cmd("steam"))
 hl.bind(secMod .. " + E", hl.dsp.exec_cmd("easyeffects"))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("vicinae toggle"))
-hl.bind(thirdMod .. " + XF86Tools", hl.dsp.exec_cmd("cosmic-monitor"))
 
-hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("lact"))
-hl.bind("XF86Launch5", hl.dsp.exec_cmd("python3 ~/.local/bin/overlayed-control settings")) -- Overlayed: other option toggle-pin
-
---(found using wev in case I need this later)
-hl.bind("XF86Tools", hl.dsp.exec_cmd("/usr/bin/euro-office-euro-office"))
-hl.bind("XF86Launch6", hl.dsp.exec_cmd('qs ipc call control toggleReserve'))
+hl.bind("XF86Launch6", hl.dsp.exec_cmd('qs ipc call control toggleReserve')) --used wev to find
 
 --window related commands
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))

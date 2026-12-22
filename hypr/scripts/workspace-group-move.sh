@@ -12,13 +12,13 @@ MON_NAME=$(hyprctl monitors -j | jq -r \
 
 # Calculate workspace
 case "$MON_NAME" in
-    DP-2)
+    DP-1)
         TARGET=$GROUP
         ;;
     HDMI-A-1)
         TARGET=$((GROUP + 3))
         ;;
-    DP-1)
+    DP-2)
         TARGET=$((GROUP + 6))
         ;;
     *)
